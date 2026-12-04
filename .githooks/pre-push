@@ -11,7 +11,7 @@ function main {
 
 function php {
     echo "Checking PHP... "
-    yarn run lint:php &> /dev/null
+    npm run lint:php &> /dev/null
 
     if [ $? != 0 ]; then
         echo "There are PHP linting errors."
@@ -21,7 +21,7 @@ function php {
 
 function js {
     echo "Checking JavaScript... "
-    yarn workspaces run lint:js &> /dev/null
+    npm run lint:js &> /dev/null
 
     if [ $? != 0 ]; then
         echo "There are JavaScript linting errors."
@@ -31,7 +31,7 @@ function js {
 
 function css {
     echo "Checking CSS... "
-    yarn workspaces run lint:css &> /dev/null
+    npm run lint:css &> /dev/null
 
     if [ $? != 0 ]; then
         echo "There are CSS linting errors."

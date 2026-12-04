@@ -13,7 +13,7 @@ on:
     - '**/.eslintrc.js'
     - '**/.prettierrc'
     - '**/.stylelintrc'
-    - yarn.lock
+    - package-lock.json
     - .nvmrc
     - composer.lock
     - .github/workflows/lint-frontend.yml
@@ -27,7 +27,7 @@ on:
     - '**/.eslintrc.js'
     - '**/.prettierrc'
     - '**/.stylelintrc'
-    - yarn.lock
+    - package-lock.json
     - .nvmrc
     - composer.lock
     - .github/workflows/lint-frontend.yml
@@ -60,14 +60,14 @@ jobs:
     - uses: ./.github/actions/setup-composer
 
     - name: Copy shared lint configs from wporg-repo-tools
-      run: yarn setup:tools
+      run: npm run setup:tools
 
     - name: Install NodeJS
       uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
       with:
         node-version-file: '.nvmrc'
 
-    # Skips yarn install on a hit. Deliberately no restore-keys: a stale
+    # Skips npm ci on a hit. Deliberately no restore-keys: a stale
     # node_modules is only safe on an exact lockfile + Node match.
     - name: Restore node_modules cache
       id: node-modules-cache
@@ -78,14 +78,14 @@ jobs:
           wp-content/mu-plugins/pub/locale-switcher/node_modules
           wp-content/plugins/wporg-learn/node_modules
           wp-content/themes/pub/wporg-learn-2024/node_modules
-        key: node-modules-${{ runner.os }}-${{ hashFiles('.nvmrc', 'yarn.lock') }}
+        key: node-modules-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json') }}
 
-    - name: yarn install
+    - name: npm install
       if: steps.node-modules-cache.outputs.cache-hit != 'true'
-      run: yarn install --frozen-lockfile
+      run: npm ci --ignore-scripts --no-audit --no-fund
 
     - name: Lint JavaScript
-      run: yarn lint:js
+      run: npm run lint:js
 
     - name: Lint Styles
-      run: yarn lint:css
+      run: npm run lint:css

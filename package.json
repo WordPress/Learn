@@ -10,30 +10,25 @@
 		"@wordpress/scripts": "27.9.0",
 		"@wordpress/stylelint-config": "21.34.0"
 	},
-	"workspaces": {
-		"packages": [
-			"wp-content/mu-plugins/pub/locale-switcher",
-			"wp-content/plugins/wporg-learn",
-			"wp-content/themes/pub/wporg-learn-2024"
-		],
-		"nohoist": [
-			"**/grunt-*"
-		]
-	},
+	"workspaces": [
+		"wp-content/mu-plugins/pub/locale-switcher",
+		"wp-content/plugins/wporg-learn",
+		"wp-content/themes/pub/wporg-learn-2024"
+	],
 	"scripts": {
-		"build": "yarn workspace wporg-locale-switcher build && yarn workspace wporg-learn-2024 build && yarn workspace wporg-learn-plugin build",
-		"create": "composer install && yarn setup:tools && yarn build && yarn run install:env",
+		"build": "npm run build --workspace=wporg-locale-switcher && npm run build --workspace=wporg-learn-2024 && npm run build --workspace=wporg-learn-plugin",
+		"create": "composer install && npm run setup:tools && npm run build && npm run install:env",
 		"format:php": "composer run format",
 		"install:env": "./bin/index.sh",
 		"install:githooks": "mv .git/hooks .git/hooks_orig && ln -s ../.githooks .git/hooks",
-		"lint": "yarn lint:css && yarn lint:js && yarn lint:php",
-		"lint:css": "yarn workspaces run lint:css",
-		"lint:js": "yarn workspaces run lint:js",
+		"lint": "npm run lint:css && npm run lint:js && npm run lint:php",
+		"lint:css": "npm run lint:css --workspaces",
+		"lint:js": "npm run lint:js --workspaces",
 		"lint:php": "composer run lint",
 		"setup:tools": "TEXTDOMAIN=wporg-learn composer exec update-configs",
-		"start:locale-switcher": "yarn workspace wporg-locale-switcher start",
-		"start:plugin": "yarn workspace wporg-learn-plugin start",
-		"start:theme": "yarn workspace wporg-learn-2024 start",
+		"start:locale-switcher": "npm run start --workspace=wporg-locale-switcher",
+		"start:plugin": "npm run start --workspace=wporg-learn-plugin",
+		"start:theme": "npm run start --workspace=wporg-learn-2024",
 		"wp-env": "wp-env"
 	},
 	"main": "index.js"
