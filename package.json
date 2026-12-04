@@ -6,7 +6,7 @@
 	"license": "GPL-2.0-or-later",
 	"private": true,
 	"dependencies": {
-		"@wordpress/env": "9.3.0",
+		"@wordpress/env": "12.3.0",
 		"@wordpress/scripts": "27.9.0",
 		"@wordpress/stylelint-config": "21.34.0"
 	},
