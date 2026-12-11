@@ -5,6 +5,11 @@
  * Runs via WP-CLI on the local Learn site:
  *   studio wp eval-file wp-content/plugins/learn-progress-api/tests/contract-roundtrip.php
  *
+ * Looks for the Dashboard client class three folders above `tests/`
+ * (`dashboard/includes/modules/class-wpcpm-learn-client.php`), so it only runs
+ * from a `learn-link` checkout linked into the Learn site and is omitted in
+ * `WordPress/Learn` (#77), where `dashboard/` does not exist.
+ *
  * @package WPOrg_Learn\Learn_Progress
  */
 

@@ -127,18 +127,17 @@ ck(
 // SEC-01, SEC-02, SEC-03: missing, Basic, short Bearer, and unknown 43-char token all answer 401.
 $unknown_token = Tokens\mint();
 $auth_failures = array(
-	'missing Authorization header'   => array(),
-	'Basic header'                   => array( 'Authorization' => 'Basic dXNlcjpwYXNz' ),
-	'short Bearer token'             => array( 'Authorization' => 'Bearer abc' ),
-	'extra spaces in Bearer header'  => array( 'Authorization' => 'Bearer  ' . $unknown_token ),
-	'42-character Bearer token'      => array( 'Authorization' => 'Bearer ' . substr( $unknown_token, 0, 42 ) ),
-	'unknown 43-character token'     => array( 'Authorization' => 'Bearer ' . $unknown_token ),
+	'SEC-01 missing Authorization header' => array(),
+	'SEC-03 Basic header'                 => array( 'Authorization' => 'Basic dXNlcjpwYXNz' ),
+	'SEC-03 short Bearer token'           => array( 'Authorization' => 'Bearer abc' ),
+	'SEC-03 42-character Bearer token'    => array( 'Authorization' => 'Bearer ' . substr( $unknown_token, 0, 42 ) ),
+	'SEC-02 unknown 43-character token'   => array( 'Authorization' => 'Bearer ' . $unknown_token ),
 );
 
 foreach ( $auth_failures as $label => $headers ) {
 	$res = bearer_dispatch( 'GET', '/learn-progress/v1/me', array(), $headers );
 	ck(
-		"SEC-01/02/03 {$label}: 401 learn_progress_invalid_token and no-store",
+		"{$label}: 401 learn_progress_invalid_token and no-store",
 		array( $res['status'], $res['body']['code'], $res['body']['message'], $res['no_store'] ),
 		array( 401, 'learn_progress_invalid_token', 'The token is not valid.', true )
 	);
@@ -161,6 +160,14 @@ $token_07  = $issued_07['token'];
 $auth_07   = array( 'Authorization' => 'Bearer ' . $token_07 );
 
 ck( 'a test grant is created and _last_used starts at 0', array( $grant_07 > 0, (int) get_post_meta( $grant_07, '_last_used', true ) ), array( true, 0 ) );
+
+// SEC-03: a real token with extra spacing in the Authorization header is refused by Rest\bearer().
+$extra_space_res = bearer_dispatch( 'GET', '/learn-progress/v1/me', array(), array( 'Authorization' => 'Bearer  ' . $token_07 ) );
+ck(
+	'SEC-03 extra spaces in Bearer header: 401 learn_progress_invalid_token and no-store',
+	array( $extra_space_res['status'], $extra_space_res['body']['code'], $extra_space_res['body']['message'], $extra_space_res['no_store'] ),
+	array( 401, 'learn_progress_invalid_token', 'The token is not valid.', true )
+);
 
 // I-L07: valid token returns 200 with learner 07's data and updates _last_used.
 $res_07 = bearer_dispatch( 'GET', '/learn-progress/v1/me', array(), $auth_07 );
