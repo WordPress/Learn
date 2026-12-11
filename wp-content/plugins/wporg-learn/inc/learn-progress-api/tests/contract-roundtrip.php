@@ -7,8 +7,9 @@
  *
  * Looks for the Dashboard client class three folders above `tests/`
  * (`dashboard/includes/modules/class-wpcpm-learn-client.php`), so it only runs
- * from a `learn-link` checkout linked into the Learn site and is omitted in
- * `WordPress/Learn` (#77), where `dashboard/` does not exist.
+ * from a `learn-link` checkout linked into the Learn site. Without it, as in
+ * `WordPress/Learn` (#77), it says so and exits with status 2, which
+ * `run-all.php` counts as skipped.
  *
  * @package WPOrg_Learn\Learn_Progress
  */
@@ -32,8 +33,8 @@ $client_file    = $tests_real_dir
 	: '';
 
 if ( ! $client_file || ! is_file( $client_file ) ) {
-	echo "[ERROR] Dashboard client class not found at: {$client_file}\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI output.
-	exit( 1 );
+	echo "SKIP contract-roundtrip.php: the Dashboard client class was not found at: {$client_file}\n     Run it from a learn-link checkout linked into the Learn site.\n\nSKIPPED (0 checks)\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI output.
+	exit( 2 );
 }
 
 require_once $client_file;

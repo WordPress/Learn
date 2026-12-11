@@ -29,20 +29,22 @@ $suites = array(
 $results       = array();
 $total_checks  = 0;
 $failed_suites = array();
+$skipped_count = 0;
 
 echo "Running Learn Progress API integration suites...\n\n";
 
 foreach ( $suites as $suite ) {
 	$suite_path = __DIR__ . DIRECTORY_SEPARATOR . $suite;
 	if ( ! is_file( $suite_path ) ) {
+		// A copy without this file, such as the module in WordPress/Learn, skips it.
 		$results[] = array(
 			'suite'  => $suite,
-			'status' => 'FAIL',
+			'status' => 'SKIP',
 			'checks' => 0,
-			'detail' => 'Missing file',
+			'detail' => 'Not in this copy',
 			'output' => '',
 		);
-		$failed_suites[] = $suite;
+		++$skipped_count;
 		continue;
 	}
 
@@ -58,6 +60,19 @@ foreach ( $suites as $suite ) {
 	$exit_code = (int) $res->return_code;
 	$checks    = 0;
 	$detail    = '';
+
+	// Exit status 2 with "SKIPPED (0 checks)": the suite needs files from the learn-link repository.
+	if ( 2 === $exit_code && false !== strpos( $output, 'SKIPPED (0 checks)' ) ) {
+		$results[] = array(
+			'suite'  => $suite,
+			'status' => 'SKIP',
+			'checks' => 0,
+			'detail' => 'Needs the learn-link repository',
+			'output' => $output,
+		);
+		++$skipped_count;
+		continue;
+	}
 
 	if ( preg_match( '/ALL PASS \((\d+) checks\)/', $output, $matches ) ) {
 		$checks = (int) $matches[1];
@@ -106,15 +121,16 @@ foreach ( $results as $row ) {
 }
 // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 
-$suite_count = count( $suites );
+$suite_count = count( $suites ) - $skipped_count;
+$skipped     = $skipped_count ? ", {$skipped_count} skipped" : '';
 echo "\n";
 
 if ( empty( $failed_suites ) ) {
-	echo "ALL PASS ({$suite_count} suites, {$total_checks} checks)\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI output.
+	echo "ALL PASS ({$suite_count} suites, {$total_checks} checks{$skipped})\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI output.
 	exit( 0 );
 }
 
 $failed_count = count( $failed_suites );
 $failed_list  = implode( ', ', $failed_suites );
-echo "FAILED ({$failed_count} of {$suite_count} suites failed: {$failed_list}; {$total_checks} checks)\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI output.
+echo "FAILED ({$failed_count} of {$suite_count} suites failed: {$failed_list}; {$total_checks} checks{$skipped})\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI output.
 exit( 1 );
