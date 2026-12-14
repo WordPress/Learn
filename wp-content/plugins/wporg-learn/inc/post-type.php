@@ -356,6 +356,7 @@ function jetpack_copy_post_post_types( $post_types ) {
  * @return array
  */
 function jetpack_sitemap_post_types( $post_types ) {
+	$post_types[] = 'course';
 	$post_types[] = 'lesson-plan';
 	$post_types[] = 'wporg_workshop';
 	// The "lesson" has been excluded in Sensei LMS, but it is needed in Learn.
