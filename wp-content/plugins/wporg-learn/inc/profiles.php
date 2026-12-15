@@ -115,21 +115,32 @@ function add_course_completed_activity( string $status, int $user_id, int $cours
 		return;
 	}
 
-	$course_url = get_permalink( $course_id );
-	Profiles_API\add_activity(
-		'learn',
-		'learn_course_complete',
-		$user_id,
-		array(
-			'primary_link' => $course_url,
-			'item_id'      => $course_id,
-			'message'      => sprintf(
-				'Completed the course <em><a href="%s">%s</a></em> on learn.wordpress.org',
-				esc_url( $course_url ),
-				esc_html( get_the_title( $course_id ) )
-			),
-		)
-	);
+	// Retaking a quiz or lesson resets the course to in-progress, so completing it again must not add another activity.
+	$activity_meta_key = '_wporg_learn_course_complete_activity_' . $course_id;
+
+	// Claim before sending so a concurrent completion finds the claim and skips.
+	if ( add_user_meta( $user_id, $activity_meta_key, time(), true ) ) {
+		$course_url = get_permalink( $course_id );
+		$queued     = Profiles_API\add_activity(
+			'learn',
+			'learn_course_complete',
+			$user_id,
+			array(
+				'primary_link' => $course_url,
+				'item_id'      => $course_id,
+				'message'      => sprintf(
+					'Completed the course <em><a href="%s">%s</a></em> on learn.wordpress.org',
+					esc_url( $course_url ),
+					esc_html( get_the_title( $course_id ) )
+				),
+			)
+		);
+
+		// Release the claim so a later completion can retry a send that never reached the queue.
+		if ( ! $queued ) {
+			delete_user_meta( $user_id, $activity_meta_key );
+		}
+	}
 
 	// Assign badges for some courses.
 	switch ( get_post( $course_id )->post_name ) {
