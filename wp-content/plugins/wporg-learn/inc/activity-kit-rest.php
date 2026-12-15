@@ -188,54 +188,21 @@ function handle_download( $request ) {
  * @param int $kit_id Post ID of the activity kit.
  */
 function count_download( $kit_id ) {
-	global $wpdb;
-
 	$day       = gmdate( 'Ymd' );
 	$ip        = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) );
 	$day_salt  = hash_hmac( 'sha256', $day, wp_salt( 'nonce' ) );
 	$visitor   = hash_hmac( 'sha256', $ip . '|' . $kit_id, $day_salt );
 	$transient = 'ak_dl_' . substr( $visitor, 0, 40 );
+	$count     = (int) get_transient( $transient );
 
-	// Expire at the next UTC midnight, when the salt changes anyway.
-	$seconds_left = max( MINUTE_IN_SECONDS, DAY_IN_SECONDS - ( time() % DAY_IN_SECONDS ) );
-	$option_name  = '_transient_' . $transient;
-	$timeout_name = '_transient_timeout_' . $transient;
-
-	/*
-	 * Atomic INSERT … ON DUPLICATE KEY UPDATE so two concurrent first-downloads
-	 * from the same address can't both slip through the cap or both inflate the
-	 * unique bucket. MySQL/MariaDB affected-row semantics:
-	 *   1 = new row inserted  → first download from this visitor today.
-	 *   2 = existing row incremented (was below cap).
-	 *   0 = existing row unchanged (already at cap) → serve without counting.
-	 *
-	 * phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery
-	 * phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching
-	 * phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-	 */
-	$affected = $wpdb->query(
-		$wpdb->prepare(
-			"INSERT INTO {$wpdb->options} (option_name, option_value, autoload)
-			 VALUES (%s, '1', 'no')
-			 ON DUPLICATE KEY UPDATE
-			   option_value = IF( CAST(option_value AS UNSIGNED) < %d,
-			                      CAST(option_value AS UNSIGNED) + 1,
-			                      option_value )",
-			$option_name,
-			DOWNLOAD_COUNT_CAP_PER_VISITOR
-		)
-	);
-	// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-	if ( 0 === $affected ) {
+	if ( $count >= DOWNLOAD_COUNT_CAP_PER_VISITOR ) {
 		return; // At cap: serve the file without counting.
 	}
 
-	$is_first = 1 === $affected;
+	// Expire at the next UTC midnight, when the salt changes anyway.
+	set_transient( $transient, $count + 1, max( MINUTE_IN_SECONDS, DAY_IN_SECONDS - ( time() % DAY_IN_SECONDS ) ) );
 
-	// Keep the expiry option in sync so the transient is cleaned up at midnight.
-	update_option( $timeout_name, time() + $seconds_left, 'no' );
-	wp_cache_delete( $transient, 'transient' );
+	$is_first = 0 === $count;
 
 	increment_daily_bucket( $kit_id, '_activity_downloads_' . $day );
 
