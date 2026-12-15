@@ -559,9 +559,8 @@ function get_last_downloaded_date( $kit_id ) {
 /**
  * Get, for each kit, the most recent date Jetpack recorded a view for it.
  *
- * Jetpack Stats has no dedicated "last viewed" field, so this is approximated from
- * WPCOM_Stats::get_post_views()'s per-post view history (the 'weeks' field is the one
- * part of that response confirmed to carry day-level granularity). This runs only when
+ * Jetpack Stats has no dedicated "last viewed" field, so this is read from
+ * WPCOM_Stats::get_post_views()'s per-post daily view history. This runs only when
  * an admin loads the stats dashboard — an infrequent, authenticated read, not the
  * per-visitor-page-load case that ruled out custom view tracking for this project.
  *
@@ -598,7 +597,7 @@ function get_last_viewed_dates( array $kit_ids ) {
 			continue;
 		}
 
-		$result = $stats->get_post_views( $kit_id, array( 'fields' => 'weeks' ) );
+		$result = $stats->get_post_views( $kit_id, array( 'fields' => 'data' ) );
 
 		if ( is_wp_error( $result ) ) {
 			break;
@@ -618,49 +617,25 @@ function get_last_viewed_dates( array $kit_ids ) {
 }
 
 /**
- * Pull the most recent date with a nonzero view count out of a get_post_views() response.
+ * Pull the most recent date with views out of a get_post_views() response.
  *
- * The WordPress.com /stats/post/{id} response carries `weeks` as a list of weeks, each
- * `array( 'days' => array( array( 'day' => 'Y-m-d', 'count' => n ), ... ), 'total' => ... )`.
- * That list shape is handled first. Two older shapes are accepted as well, a nested
- * 'Y-m-d' => array( 'days' => array( 'Y-m-d' => count ) ) map and a flat 'Y-m-d' => count
- * map. Anything else, including a list index where a date was expected, is ignored, so
- * the result is a real date or null, never an integer that only looks like one.
+ * The response's `data` field is the post's whole daily history as
+ * `array( 'Y-m-d', views )` pairs. Its `weeks` field only ever covers the last seven
+ * weeks, so a kit last viewed before then would wrongly look never viewed.
  *
  * @param array $result Response from WPCOM_Stats::get_post_views().
- * @return string|null 'Y-m-d', or null if no parseable, nonzero-view date was found.
+ * @return string|null 'Y-m-d', or null if no day with views was found.
  */
 function extract_last_viewed_date( $result ) {
-	if ( ! is_array( $result ) || empty( $result['weeks'] ) || ! is_array( $result['weeks'] ) ) {
+	if ( ! is_array( $result ) || empty( $result['data'] ) || ! is_array( $result['data'] ) ) {
 		return null;
 	}
 
 	$last_viewed = null;
 
-	foreach ( $result['weeks'] as $week_key => $week ) {
-		/*
-		 * Normalize $days to whatever holds the per-day entries:
-		 *   - Object shape:        $week = [ 'days' => [ {day,count}, ... ], 'total' => n ]
-		 *   - Live list-of-lists:  $week = [ {day,count}, {day,count}, ... ] (no 'days' key)
-		 * Both yield an iterable list; the flat-map fallback handles 'Y-m-d' => count maps.
-		 */
-		if ( is_array( $week ) ) {
-			$days = isset( $week['days'] ) && is_array( $week['days'] ) ? $week['days'] : $week;
-			foreach ( $days as $day_key => $day ) {
-				if ( is_array( $day ) && isset( $day['day'], $day['count'] ) ) {
-					// { day, count } object (object shape or live list-of-lists).
-					$last_viewed = later_viewed_day( $last_viewed, $day['day'], $day['count'] );
-				} elseif ( is_string( $day_key ) ) {
-					// Nested map shape: 'Y-m-d' => count.
-					$last_viewed = later_viewed_day( $last_viewed, $day_key, $day );
-				}
-			}
-			continue;
-		}
-
-		// Flat map shape: 'Y-m-d' => count.
-		if ( is_string( $week_key ) && is_scalar( $week ) ) {
-			$last_viewed = later_viewed_day( $last_viewed, $week_key, $week );
+	foreach ( $result['data'] as $entry ) {
+		if ( is_array( $entry ) ) {
+			$last_viewed = later_viewed_day( $last_viewed, $entry[0] ?? null, $entry[1] ?? 0 );
 		}
 	}
 
