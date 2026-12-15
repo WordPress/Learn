@@ -5,7 +5,7 @@
  *
  * This needs to be run in a wp-env, for example:
  *
- * yarn run wp-env run cli "php bin/import-test-content.php"
+ * npx wp-env run cli "php bin/import-test-content.php"
  */
 
 namespace WPOrg_Learn\Bin\ImportTestContent;

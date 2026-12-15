@@ -10,17 +10,16 @@ If you're interested in contributing to the site, but aren't sure where to start
 ## Prerequisites
 - [Docker](https://docs.docker.com/get-docker/)
 - [Node/NPM](https://nodejs.org/en/download/)
-- [Yarn](https://www.npmjs.com/package/yarn)
 - [Composer](https://getcomposer.org/download/)
 - [SVN](https://subversion.apache.org/packages.html)
 - [NVM](https://github.com/nvm-sh/nvm) or [N](https://github.com/tj/n) (optional)
 
 ## Setup
 1. `nvm use` or ensure you are running the Node version specified in the `.nvmrc` file
-2. `yarn`
-3. `yarn run create`
+2. `npm install`
+3. `npm run create`
 4. Visit site at `localhost:8888`
-5. To watch for changes `yarn start:theme`
+5. To watch for changes `npm run start:theme`
 
 ## Apple Silicone machines and old MySQL versions
 
@@ -28,17 +27,17 @@ If you are on a Mac using Apple Silicon processors (M1, M2, etc.) and you experi
 
 ## Starting Environment
 
-If you have already set up the environment using `yarn run create`, you can start it with:
+If you have already set up the environment using `npm run create`, you can start it with:
 
-    yarn run wp-env start
+    npx wp-env start
 
 ## Stopping Environment
 
-	yarn run wp-env stop
+	npx wp-env stop
 
 ## Removing Environment
 
-	yarn run wp-env destroy
+	npx wp-env destroy
 
 ## Admin
 
@@ -50,19 +49,19 @@ While working on the theme & plugin, you might need to rebuild the CSS or JavaSc
 
 To build all projects, you can run:
 
-	yarn build
+	npm run build
 
 To build one project at a time, run:
 
-	yarn workspace wporg-locale-switcher build
-	yarn workspace wporg-learn-2024 build
-	yarn workspace wporg-learn-plugin build
+	npm run build --workspace=wporg-locale-switcher
+	npm run build --workspace=wporg-learn-2024
+	npm run build --workspace=wporg-learn-plugin
 
 If you want to watch for changes, run:
 
-	yarn start:locale-switcher
-	yarn start:theme
-	yarn start:plugin
+	npm run start:locale-switcher
+	npm run start:theme
+	npm run start:plugin
 
 ### Linting
 
@@ -70,22 +69,22 @@ This project has eslint, stylelint, and phpcs set up for linting the code. This 
 
 To lint everything run:
 
-	yarn lint
+	npm run lint
 
 To lint one language run one of:
 
-	yarn lint:js
-	yarn lint:css
-	yarn lint:php
+	npm run lint:js
+	npm run lint:css
+	npm run lint:php
 
 To check an individual project before pushing to the repo, run one of:
 
-	yarn workspace wporg-locale-switcher lint:css
-	yarn workspace wporg-locale-switcher lint:js
-	yarn workspace wporg-learn-2024 lint:css
-	yarn workspace wporg-learn-2024 lint:js
-	yarn workspace wporg-learn-plugin lint:css
-	yarn workspace wporg-learn-plugin lint:js
+	npm run lint:css --workspace=wporg-locale-switcher
+	npm run lint:js --workspace=wporg-locale-switcher
+	npm run lint:css --workspace=wporg-learn-2024
+	npm run lint:js --workspace=wporg-learn-2024
+	npm run lint:css --workspace=wporg-learn-plugin
+	npm run lint:js --workspace=wporg-learn-plugin
 	composer run lint
 
 Linting will also be run automatically on each PR.

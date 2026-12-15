@@ -10,7 +10,7 @@ function enqueue_assets() {
 
 	$script_asset_path = get_stylesheet_directory() . '/build/course-outline/index.asset.php';
 	if ( ! file_exists( $script_asset_path ) ) {
-		wp_die( 'You need to run `yarn start` or `yarn build` to build the required assets.' );
+		wp_die( 'You need to run `npm start` or `npm run build` to build the required assets.' );
 	}
 
 	$script_asset = require $script_asset_path;

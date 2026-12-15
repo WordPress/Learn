@@ -32,7 +32,7 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: ".nvmrc"
-          cache: "yarn"
+          cache: "npm"
 
       - name: Setup PHP with PECL extension
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -54,12 +54,12 @@ jobs:
       - name: Setup configs
         shell: bash
         run: |
-          yarn setup:tools
+          npm run setup:tools
 
-      - name: yarn install and build
+      - name: npm install and build
         run: |
-          yarn
-          yarn workspaces run build
+          npm ci --no-audit --no-fund
+          npm run build --workspaces
 
       - name: Trim the repo down to just the source and built files
         run: |
