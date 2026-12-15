@@ -110,9 +110,10 @@ function add_course_completed_activity( string $status, int $user_id, int $cours
 	// Retaking a quiz or lesson resets the course to in-progress, so completing it again must not add another activity.
 	$activity_meta_key = '_wporg_learn_course_complete_activity_' . $course_id;
 
-	if ( ! get_user_meta( $user_id, $activity_meta_key, true ) ) {
+	// Claim before sending so a concurrent completion finds the claim and skips.
+	if ( add_user_meta( $user_id, $activity_meta_key, time(), true ) ) {
 		$course_url = get_permalink( $course_id );
-		Profiles_API\add_activity(
+		$queued     = Profiles_API\add_activity(
 			'learn',
 			'learn_course_complete',
 			$user_id,
@@ -127,7 +128,10 @@ function add_course_completed_activity( string $status, int $user_id, int $cours
 			)
 		);
 
-		update_user_meta( $user_id, $activity_meta_key, time() );
+		// Release the claim so a later completion can retry a send that never reached the queue.
+		if ( ! $queued ) {
+			delete_user_meta( $user_id, $activity_meta_key );
+		}
 	}
 
 	// Assign badges for some courses.
