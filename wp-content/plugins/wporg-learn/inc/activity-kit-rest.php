@@ -476,12 +476,12 @@ function get_jetpack_post_views( $range, array $kit_ids ) {
  * Get per-kit download counts from the daily download meta buckets.
  *
  * Downloads are stored as one meta row per kit per UTC day
- * ('_activity_downloads_YYYYMMDD', see handle_download()), so they can be
+ * ('_activity_downloads_YYYYMMDD', see count_download()), so they can be
  * summed over the same day span as the Jetpack view windows and the download
  * rate always divides two figures covering the identical period.
  *
  * MAX() per bucket (instead of SUM) makes duplicate rows from a concurrent
- * first-download race harmless: the atomic UPDATE in handle_download()
+ * first-download race harmless: the atomic UPDATE in increment_daily_bucket()
  * increments every duplicate equally, so each row holds the full count for
  * its day.
  *
