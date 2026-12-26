@@ -41,6 +41,10 @@ add_action( 'wporg_learn_update_course_average_grades', __NAMESPACE__ . '\schedu
 add_action( 'wporg_learn_update_course_average_grade', __NAMESPACE__ . '\update_course_average_grade' );
 add_filter( 'sensei_duplicate_post_ignore_meta', __NAMESPACE__ . '\skip_duplicating_course_average_grade' );
 
+// Let the lessons REST endpoint be filtered by course.
+add_filter( 'rest_lesson_collection_params', __NAMESPACE__ . '\add_course_rest_param' );
+add_filter( 'rest_lesson_query', __NAMESPACE__ . '\filter_rest_lessons_by_course', 10, 2 );
+
 if ( ! wp_next_scheduled( 'wporg_learn_update_course_average_grades' ) ) {
 	wp_schedule_event( time(), 'daily', 'wporg_learn_update_course_average_grades' );
 }
@@ -617,4 +621,43 @@ function skip_duplicating_course_average_grade( array $ignore_meta ): array {
 	$ignore_meta[] = '_wporg_learn_average_grade';
 
 	return $ignore_meta;
+}
+
+/**
+ * Add a `course` parameter to the lessons REST endpoint.
+ *
+ * @param array $params The collection parameters.
+ * @return array
+ */
+function add_course_rest_param( array $params ): array {
+	$params['course'] = array(
+		'description' => __( 'Limit result set to lessons in a specific course.', 'wporg-learn' ),
+		'type'        => 'integer',
+		'minimum'     => 1,
+	);
+
+	return $params;
+}
+
+/**
+ * Limit the lessons REST query to the requested course.
+ *
+ * @param array           $args    The query arguments.
+ * @param WP_REST_Request $request The REST request.
+ * @return array
+ */
+function filter_rest_lessons_by_course( array $args, $request ): array {
+	if ( empty( $request['course'] ) ) {
+		return $args;
+	}
+
+	$meta_query   = $args['meta_query'] ?? array();
+	$meta_query[] = array(
+		'key'   => '_lesson_course',
+		'value' => (int) $request['course'],
+	);
+
+	$args['meta_query'] = $meta_query;
+
+	return $args;
 }
