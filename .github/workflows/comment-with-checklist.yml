@@ -19,7 +19,7 @@ jobs:
     permissions:
       issues: write # Required to comment on issues and add labels
     steps:
-      - uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+      - uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5.0.1
         if: contains(inputs.content-type, 'tutorial')  
         with:
           issue-number: ${{ github.event.issue.number }}
@@ -34,7 +34,7 @@ jobs:
             - [ ] Tutorial post reviewed for grammar, spelling, etc.
             - [ ] Tutorial published on Learn.WordPress.org
             - [ ] Tutorial [announced to Marketing Team](https://docs.google.com/spreadsheets/d/1rY9gyA0KljjlinPE2B0S2qfsN8Nz24_N_KzqB5CrYZM/edit#gid=469255212) for promotion
-      - uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+      - uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5.0.1
         if: contains(inputs.content-type, 'course')  
         with:
           issue-number: ${{ github.event.issue.number }}
@@ -44,7 +44,7 @@ jobs:
             - [ ] [Create content](https://make.wordpress.org/training/handbook/courses/content-creation/)
             - [ ] Request a review from the team
             - [ ] [Publish content](https://make.wordpress.org/training/handbook/courses/publishing/)
-      - uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+      - uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5.0.1
         if: contains(inputs.content-type, 'teach')  
         with:
           issue-number: ${{ github.event.issue.number }}
@@ -61,7 +61,7 @@ jobs:
             - [ ] Announce to lesson plan creator
             - [ ] Announce to marketing
             - [ ] Gather feedback from lesson plan users about the quality
-      - uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+      - uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5.0.1
         if: contains(inputs.content-type, 'online-workshop')  
         with:
           issue-number: ${{ github.event.issue.number }}
@@ -88,7 +88,7 @@ jobs:
               repo: context.repo.repo,
               labels: ["[Content] Needs Co-host"]
             })
-      - uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
+      - uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5.0.1
         if: contains(inputs.content-type, 'lesson')
         with:
           issue-number: ${{ github.event.issue.number }}
