@@ -897,7 +897,7 @@ function enqueue_expiration_date_assets() {
 	if ( in_array( $typenow, $post_types_with_expiration, true ) ) {
 		$script_asset_path = get_build_path() . 'expiration-date.asset.php';
 		if ( ! file_exists( $script_asset_path ) ) {
-			wp_die( 'You need to run `yarn start` or `yarn build` to build the required assets.' );
+			wp_die( 'You need to run `npm start` or `npm run build` to build the required assets.' );
 		}
 
 		$script_asset = require $script_asset_path;
@@ -924,7 +924,7 @@ function enqueue_language_meta_assets() {
 	if ( in_array( $typenow, $post_types_with_language, true ) ) {
 		$script_asset_path = get_build_path() . 'language-meta.asset.php';
 		if ( ! file_exists( $script_asset_path ) ) {
-			wp_die( 'You need to run `yarn start` or `yarn build` to build the required assets.' );
+			wp_die( 'You need to run `npm start` or `npm run build` to build the required assets.' );
 		}
 
 		$script_asset = require $script_asset_path;
@@ -949,7 +949,7 @@ function enqueue_lesson_featured_meta_assets() {
 	if ( 'lesson' === $typenow ) {
 		$script_asset_path = get_build_path() . 'lesson-featured-meta.asset.php';
 		if ( ! file_exists( $script_asset_path ) ) {
-			wp_die( 'You need to run `yarn start` or `yarn build` to build the required assets.' );
+			wp_die( 'You need to run `npm start` or `npm run build` to build the required assets.' );
 		}
 
 		$script_asset = require $script_asset_path;
@@ -975,7 +975,7 @@ function enqueue_duration_meta_assets() {
 	if ( in_array( $typenow, $post_types_with_duration, true ) ) {
 		$script_asset_path = get_build_path() . 'duration-meta.asset.php';
 		if ( ! file_exists( $script_asset_path ) ) {
-			wp_die( 'You need to run `yarn start` or `yarn build` to build the required assets.' );
+			wp_die( 'You need to run `npm start` or `npm run build` to build the required assets.' );
 		}
 
 		$script_asset = require $script_asset_path;
@@ -1000,7 +1000,7 @@ function enqueue_course_completion_meta_assets() {
 	if ( 'course' === $typenow ) {
 		$script_asset_path = get_build_path() . 'course-completion-meta.asset.php';
 		if ( ! file_exists( $script_asset_path ) ) {
-			wp_die( 'You need to run `yarn start` or `yarn build` to build the required assets.' );
+			wp_die( 'You need to run `npm start` or `npm run build` to build the required assets.' );
 		}
 
 		$script_asset = require $script_asset_path;

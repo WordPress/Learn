@@ -1,6 +1,8 @@
 <?php
 /**
  * Add activity, etc to profiles.wordpress.org when users do noteworthy things.
+ *
+ * @package WPOrg_Learn
  */
 
 namespace WPOrg_Learn\Profiles;
@@ -36,7 +38,7 @@ add_action( 'transition_post_status', __NAMESPACE__ . '\maybe_notify_new_publish
  * @param WP_Post $post The post.
  */
 function maybe_notify_new_published_post( $new_status, $old_status, $post ) {
-	if ( 'publish' != $new_status || 'publish' === $old_status ) {
+	if ( 'publish' !== $new_status || 'publish' === $old_status ) {
 		return;
 	}
 
@@ -108,27 +110,44 @@ function notify_workshop_presenter( $post ) {
 
 /**
  * Add an activity to a user's profile when they complete a course, and give the badges the course carries.
+ *
+ * @param string      $status          The new completion status.
+ * @param int         $user_id         The user's ID.
+ * @param int         $course_id       The course post ID.
+ * @param int         $comment_id      The comment ID associated with the status change.
+ * @param string|null $previous_status The previous completion status, or null if none.
  */
 function add_course_completed_activity( string $status, int $user_id, int $course_id, int $comment_id, ?string $previous_status ): void {
 	if ( 'complete' !== $status || 'complete' === $previous_status ) {
 		return;
 	}
 
-	$course_url = get_permalink( $course_id );
-	Profiles_API\add_activity(
-		'learn',
-		'learn_course_complete',
-		$user_id,
-		array(
-			'primary_link' => $course_url,
-			'item_id'      => $course_id,
-			'message'      => sprintf(
-				'Completed the course <em><a href="%s">%s</a></em> on learn.wordpress.org',
-				esc_url( $course_url ),
-				esc_html( get_the_title( $course_id ) )
-			),
-		)
-	);
+	// Retaking a quiz or lesson resets the course to in-progress, so completing it again must not add another activity.
+	$activity_meta_key = '_wporg_learn_course_complete_activity_' . $course_id;
+
+	// Claim before sending so a concurrent completion finds the claim and skips.
+	if ( add_user_meta( $user_id, $activity_meta_key, time(), true ) ) {
+		$course_url = get_permalink( $course_id );
+		$queued     = Profiles_API\add_activity(
+			'learn',
+			'learn_course_complete',
+			$user_id,
+			array(
+				'primary_link' => $course_url,
+				'item_id'      => $course_id,
+				'message'      => sprintf(
+					'Completed the course <em><a href="%s">%s</a></em> on learn.wordpress.org',
+					esc_url( $course_url ),
+					esc_html( get_the_title( $course_id ) )
+				),
+			)
+		);
+
+		// Release the claim so a later completion can retry a send that never reached the queue.
+		if ( ! $queued ) {
+			delete_user_meta( $user_id, $activity_meta_key );
+		}
+	}
 
 	$badges = get_course_badges( $course_id );
 
@@ -144,6 +163,9 @@ function add_course_completed_activity( string $status, int $user_id, int $cours
 		case 'wordpress-credits-translation-track':
 		case 'wordpress-credits-foundations':
 		case 'wordpress-credits-intro-to-contribution':
+		case 'wordpress-social-impact':
+		case 'wordpress-credits-intro-to-wordpress':
+		case 'wp-credits-foundations-haaga-helia':
 		case 'wordpress-credits-self-onboarding-pilot':
 			$badges[] = BADGE_GRADUATE;
 			break;
